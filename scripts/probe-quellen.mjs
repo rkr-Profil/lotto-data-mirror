@@ -40,7 +40,22 @@ const KANDIDATEN = [
   { gruppe: "IE",        name: "lottery.ie (amtlich)",       url: "https://www.lottery.ie/results/lotto/history",                            marker: "Lotto Plus" },
   { gruppe: "IE",        name: "beatlottery irish 2026",     url: "https://www.beatlottery.co.uk/irish-lotto/draw-history/year/2026",        marker: "Draw History" },
   { gruppe: "Kontrolle", name: "lottery.co.uk (kaputt)",     url: "https://www.lottery.co.uk/lotto/results/archive-2026",                    marker: "lotto-ball" },
-  { gruppe: "Kontrolle", name: "lottonumbers (81.0.218.42)", url: "https://uk.lottonumbers.com/lotto/results/2026",                          marker: "Round 2" }
+  { gruppe: "Kontrolle", name: "lottonumbers (81.0.218.42)", url: "https://uk.lottonumbers.com/lotto/results/2026",                          marker: "Round 2" },
+
+  /* ── Lettland (02.12.2026) ───────────────────────────────────────────────
+   * lv-latloto liegt seit 27.08.2026 still: latloto.lv antwortet auf JEDEN
+   * geprueften Pfad mit HTTP 403 (Startseite, Statistik, Ergebnis-Detail,
+   * Archiv) — nicht nur auf das Archiv, wie zuerst vermutet.
+   * Entscheidung des Inhabers vom 02.12.2026: Lettland soll weiter geholt
+   * werden und aktuell bleiben, auch solange es in der App ausgeblendet ist —
+   * damit es sofort stimmt, wenn er es freischaltet.
+   * Von HIER aus antworten beide Ersatzquellen mit HTTP 200 und stimmen bei
+   * vier nachgeprueften Ziehungen ueberein (28.11.2026: 2 4 9 12 17).
+   * Die Frage, die nur dieser Lauf beantwortet: kommen sie auch VOM RUNNER
+   * durch? Genau daran ist lottery.co.uk im August gescheitert. */
+  { gruppe: "LV",        name: "multilotto (47 auf 1 Seite)", url: "https://www.multilotto.com/results/latvia-latloto535",                                        marker: "Latloto" },
+  { gruppe: "LV",        name: "lotteryguru (Archiv)",        url: "https://lotteryguru.com/latvia-lottery-results/lv-latloto-5-38/lv-latloto-5-38-results-history", marker: "Latloto" },
+  { gruppe: "LV",        name: "latloto.lv amtlich (403)",    url: "https://www.latloto.lv/lv/arhivs/latloto38/1",                                                marker: "latloto38" }
 ];
 
 function grundVon(e) {
@@ -77,7 +92,7 @@ for (const k of KANDIDATEN) {
 
 /* Als run-summary.txt ablegen, damit der vorhandene Telegram-Schritt des
    Workflows sie unverändert ans Handy schickt — kein zweiter Meldeweg nötig. */
-const kopf = `🔎 Quellen-Sondierung UK/IE — ${durch}/${KANDIDATEN.length} durchgekommen`;
+const kopf = `🔎 Quellen-Sondierung (UK/IE/LV) — ${durch}/${KANDIDATEN.length} durchgekommen`;
 const körper = ["UK", "IE", "Kontrolle"]
   .map((g) => `\n【${g}】\n` + zeilen.filter((z) => z.gruppe === g).map((z) => "  " + z.text).join("\n"))
   .join("");
