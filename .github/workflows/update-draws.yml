@@ -17,7 +17,7 @@ on:
         type: boolean
         default: false
       quellen:
-        description: "Ersatzquellen für UK/IE sondieren (schreibt nichts) — welche Adresse kommt vom Runner durch?"
+        description: "Ersatzquellen sondieren (UK/IE/LV, schreibt nichts) — welche Adresse kommt vom Runner durch?"
         type: boolean
         default: false
       pl_debug:
