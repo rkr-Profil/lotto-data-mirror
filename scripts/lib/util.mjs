@@ -230,6 +230,51 @@ export function lvLatloto(html, hiMain = 38) {
 }
 
 /**
+ * LV Latloto 5/38 — multilotto.com Ergebnisliste (server-gerendert, EINE Seite mit
+ * allen Ziehungen ab Juni 2026; kein Blättern nötig).
+ *
+ * WARUM NICHT DIE AMTLICHE QUELLE (02.12.2026): latloto.lv weist JEDEN geprüften Pfad
+ * mit HTTP 403 ab — Startseite, Statistik, Ergebnis-Detailseite und Archiv. Eine
+ * Cloudflare-Bot-Challenge; der Server läuft und weist gezielt ab. **Das wird nicht
+ * umgangen.** `lvLatloto()` oben bleibt deshalb stehen: kommt die amtliche Quelle je
+ * zurück, ist sie ein Zeilenwechsel im Fetcher entfernt.
+ *
+ * ⚠ Lettland ist damit das EINZIGE System auf einer nicht-amtlichen Quelle. Vor einer
+ * Freischaltung in der App gehört das noch einmal auf den Tisch — siehe
+ * docs/PRUEFBERICHT_daten-amtlich_2026-11-21.md im Haupt-Repo.
+ *
+ * Geprüft vor der Übernahme: Von den 47 gelieferten Ziehungen überschneiden sich 19 mit
+ * unserem Bestand aus der amtlichen Ära — **19 von 19 identisch, 0 Abweichungen.** Die
+ * zehn jüngsten stimmen zusätzlich Zahl für Zahl mit lotteryguru.com überein.
+ *
+ * Aufbau je Ziehung:
+ *   <a class="result-row rr-link" href="/results/latvia-latloto535/2026-11-28">
+ *     <div class="rr-date">Sat, 28 Nov 2026</div>
+ *     <div class="balls"><span class="ball sm">2</span> … fünfmal
+ *
+ * Das Datum kommt aus dem `href`, NICHT aus "Sat, 28 Nov 2026": dort steht es schon als
+ * ISO und braucht keine Monatsnamen-Tabelle, die an einer englischen Spracheinstellung
+ * der Gegenseite hinge.
+ */
+export function lvMultilotto(html, hiMain = 38) {
+  const draws = [];
+  /* Erst in Zeilen zerlegen, dann je Zeile suchen — so kann kein Treffer über die
+     Grenze einer Ziehung hinweggreifen, wenn einmal ein Block unvollständig ist. */
+  const teile = String(html).split(/<a[^>]+class="[^"]*result-row/);
+  for (let i = 1; i < teile.length; i++) {
+    const teil = teile[i];
+    const dm = /href="[^"]*\/(\d{4}-\d{2}-\d{2})"/.exec(teil);
+    if (!dm) continue;
+    const bm = /<div class="balls">([\s\S]*?)<\/div>/.exec(teil);
+    if (!bm) continue;
+    const nums = [...bm[1].matchAll(/<span[^>]*>(\d{1,2})<\/span>/g)].map((m) => +m[1]).slice(0, 5);
+    if (nums.length !== 5 || !inRange(nums, 5, hiMain)) continue;
+    draws.push({ d: dm[1], n: nums.slice().sort((a, b) => a - b) });
+  }
+  return draws;
+}
+
+/**
  * BE Lotto 6/45 — Nationale Loterij APIM (apim.prd.natlot.be) JSON.
  * draws[]: .drawTime = Epoch-ms; .results[] mit drawType "normal" (6 Hauptzahlen, .primary
  * als Strings 1..45) und "bonus" (1 Bonusball). Wir nehmen die 6 Hauptzahlen (Bonus verworfen,

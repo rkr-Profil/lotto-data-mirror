@@ -3,26 +3,6 @@
   "_wer_prueft": "scripts/check-stillgelegt.mjs — hält diese Abrufe strukturell gesund, OHNE die gesperrte Quelle anzufragen. Ein abgeschalteter Fetcher kommt in keinem Lauf mehr vor und könnte sonst unbemerkt verrotten, bis man ihn braucht.",
   "_regel": "Jede Datei in scripts/fetchers/ muss ENTWEDER in FETCHERS (scripts/run.mjs) stehen ODER hier. Sonst meldet der Wächter sie als vergessen.",
   "_hinweis_zeilen_erwartet": "zeilen_erwartet/letzte_ziehung sind eine Bremse gegen stille Veränderung, SOLANGE nichts geholt wird. Sobald der Abruf wieder läuft, gehört der Eintrag hier heraus — nicht die Zahl hochgesetzt.",
-
-  "stillgelegt": [
-    {
-      "key": "lv-latloto",
-      "label": "Lettland Latloto 5/38",
-      "seit": "2026-08-27",
-      "grund": "latloto.lv weist JEDEN geprüften Pfad mit HTTP 403 ab (Cloudflare-Bot-Challenge) — am 02.12.2026 erneut bestätigt für Startseite, Statistik, Ergebnis-Detailseite und Archiv. Der Server läuft und weist gezielt ab; das soll nicht umgangen werden.",
-      "letzte_ziehung": "2026-08-22",
-      "zeilen_erwartet": 206,
-      "sid_in_der_app": 12,
-      "sichtbar": "Vom Inhaber im Admin ausgeblendet (app_settings.hidden_systems). Bleibt dort für ihn einschaltbar.",
-      "status": "Ersatzquelle in Sondierung — NICHT dauerhaft stillgelegt.",
-      "ersatzquellen_kandidaten": [
-        "https://www.multilotto.com/results/latvia-latloto535 (47 Ziehungen ab Juni 2026 auf EINER Seite, deckt die Lücke seit 22.08. komplett; keine Zusatzzahl)",
-        "https://lotteryguru.com/latvia-lottery-results/lv-latloto-5-38/lv-latloto-5-38-results-history (10 je Seite, 18 Seiten, laut Seite bis 2021)"
-      ],
-      "offene_messung": "Beide antworten von einem normalen Anschluss mit HTTP 200 und stimmen bei vier nachgeprüften Ziehungen überein (28.11.2026: 2 4 9 12 17). Ob sie auch VOM GITHUB-RUNNER durchkommen, ist offen — genau daran scheiterte lottery.co.uk im August. Messen mit: Workflow update-draws, Eingabe quellen=true (scripts/probe-quellen.mjs, Gruppe LV).",
-      "achtung_nicht_amtlich": "Beide Kandidaten sind private Aggregatoren. Lettland wäre damit das EINZIGE System auf einer nicht-amtlichen Quelle. Vom Inhaber am 02.12.2026 ausdrücklich so entschieden und zu vermerken — siehe docs/PRUEFBERICHT_daten-amtlich_2026-11-21.md im Haupt-Repo.",
-      "wieder_aktivieren": "Sobald eine Quelle vom Runner aus durchkommt: Parser in scripts/fetchers/lv-latloto.mjs auf sie umstellen, Lücke seit 2026-08-22 nachladen, lvLatlotoF in scripts/run.mjs wieder in FETCHERS aufnehmen, diesen Eintrag hier entfernen.",
-      "zuletzt_nachgeprueft": "2026-12-02"
-    }
-  ]
+  "stillgelegt": [],
+  "_stand": "02.12.2026: derzeit ist KEIN Abruf stillgelegt. Lettland lief vom 27.08. bis 02.12.2026 still und holt seither wieder (Quelle multilotto statt des gesperrten latloto.lv)."
 }

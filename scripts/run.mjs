@@ -26,7 +26,7 @@ import * as de649sz from "./fetchers/de-6-49-sz.mjs";
 import * as grTzoker from "./fetchers/gr-tzoker.mjs";
 import * as esPrimitiva from "./fetchers/es-primitiva.mjs";
 import * as esBonoloto from "./fetchers/es-bonoloto.mjs";
-import * as lvLatlotoF from "./fetchers/lv-latloto.mjs";   // bewusst NICHT in FETCHERS — siehe Notiz unter der Liste
+import * as lvLatlotoF from "./fetchers/lv-latloto.mjs";   // seit 02.12.2026 wieder in FETCHERS, Quelle multilotto — siehe Notiz unter der Liste
 import * as eeVikinglotto from "./fetchers/ee-vikinglotto.mjs";
 import * as beLotto from "./fetchers/be-lotto.mjs";
 import * as nlLotto from "./fetchers/nl-lotto.mjs";
@@ -42,20 +42,31 @@ import * as ieLotto from "./fetchers/ie-lotto.mjs";          // lottery.co.uk ir
 const FETCHERS = [
   huHatos, de649, euromillions, at645, plLotto, de649sz, grTzoker,
   esPrimitiva, esBonoloto, eeVikinglotto, beLotto, nlLotto, ptTotolotoF,
-  eurojackpot, ro649, fiLotto, ukLotto, ieLotto
+  eurojackpot, ro649, fiLotto, ukLotto, ieLotto, lvLatlotoF
 ];
 
-/* ⛔ ABGESCHALTET 2026-08-27: lvLatlotoF (Lettland Latloto 5/38)
- * latloto.lv steht seit Ende August hinter einer Cloudflare-Bot-Challenge
- * (HTTP 403, Cf-Mitigated: challenge, "Just a moment…"). Der Server laeuft,
- * er weist den Abruf gezielt ab — das ist mit Kopfzeilen nicht zu loesen und
- * soll auch nicht umgangen werden. Letzter erfolgreicher Stand: Ziehung vom
- * 2026-08-22. Da Lettland in der App ohnehin ausgeblendet ist (zu duenne
- * Datenlage, keine Zielgruppe), waere jeder weitere Versuch nur eine taegliche
- * Fehlmeldung auf dem Handy.
- * Import und Fetcher-Datei bleiben absichtlich stehen: findet sich eine neue
- * Quelle, genuegt es, lvLatlotoF wieder in die Liste oben aufzunehmen.
- * data/lv-latloto.json bleibt unangetastet (206 Ziehungen bis 2026-08-22). */
+/* ↩ WIEDER IN BETRIEB 2026-12-02: lvLatlotoF (Lettland Latloto 5/38)
+ * Vom 27.08. bis 02.12.2026 war es abgeschaltet, weil latloto.lv hinter einer
+ * Cloudflare-Bot-Challenge sitzt (HTTP 403 auf JEDEN geprueften Pfad —
+ * Startseite, Statistik, Ergebnis-Detail, Archiv; am 02.12. erneut bestaetigt).
+ * Die Sperre wird NICHT umgangen; der Fetcher liest jetzt multilotto.com.
+ *
+ * Klarstellung des Inhabers, die den Kurs geaendert hat: ausgeblendet heisst
+ * NICHT eingefroren. Ein in der App verstecktes System soll trotzdem geholt
+ * werden und aktuell bleiben, damit es sofort stimmt, wenn er es freischaltet.
+ *
+ * ⚠ Lettland ist damit das EINZIGE System auf einer nicht-amtlichen Quelle.
+ * Vor der Uebernahme geprueft: 19 ueberlappende Ziehungen aus der amtlichen
+ * Aera — 19 von 19 identisch; die zehn juengsten zusaetzlich gegen
+ * lotteryguru.com gehalten, Zahl fuer Zahl gleich. Vermerkt in
+ * docs/PRUEFBERICHT_daten-amtlich_2026-11-21.md und BEFUNDE Nr. 44.
+ *
+ * Luecke 26.08.–28.11.2026 am 02.12. von Hand nachgezogen (206 → 234 Zeilen).
+ * Ob der RUNNER die neue Quelle erreicht, zeigt erst der naechste Lauf — von
+ * einem normalen Anschluss kommt sie mit HTTP 200. Genau daran ist
+ * lottery.co.uk im August gescheitert, deshalb fuehrt probe-quellen.mjs
+ * latloto.lv weiter als Kontrolle mit: faellt die Sperre, geht es zurueck
+ * auf amtlich (lvLatloto() liegt unveraendert in util.mjs). */
 
 const __dir = dirname(fileURLToPath(import.meta.url));
 const DATA_DIR = join(__dir, "..", "data");
