@@ -130,6 +130,20 @@ jobs:
             echo "purge $datei -> HTTP $code"
           done < /tmp/geaendert.txt
 
+      # Stillgelegte Abrufe gesund halten (02.12.2026). Lettland laeuft bewusst
+      # nicht mit — damit kommt es in KEINER Pruefung mehr vor und koennte still
+      # verrotten, bis man es eines Tages braucht. Entscheidung des Inhabers:
+      # nicht loeschen, sondern funktionstuechtig halten, als ob es gezeigt
+      # wuerde. Dieser Schritt fragt die gesperrte Quelle NICHT an; er prueft nur
+      # Form und Bestand, braucht also kein Netz und dauert Millisekunden.
+      #
+      # Bewusst NACH dem Commit und mit `always()`: eine verrottete Struktur darf
+      # den taeglichen Datenabruf nie aufhalten — die Daten sind wichtiger. Rot
+      # faerben darf sie den Lauf aber sehr wohl, sonst merkt es wieder niemand.
+      - name: Stillgelegte Abrufe pruefen
+        if: ${{ always() && inputs.probe != true && inputs.quellen != true }}
+        run: node scripts/check-stillgelegt.mjs
+
       # Wiederholung noetig? run.mjs schreibt die fehlenden Systeme nach run-failed.txt.
       # Ergebnis als Schritt-Ausgaben: fehlend, naechster Versuch (leer = keiner mehr).
       - name: Wiederholung pruefen

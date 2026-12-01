@@ -1,0 +1,20 @@
+{
+  "_zweck": "Abrufe, die BEWUSST nicht laufen. Entscheidung des Inhabers vom 02.12.2026: nicht löschen, sondern gepflegt und funktionstüchtig halten, als ob das System gezeigt würde — nur eben nicht zeigen. Findet sich eine neue Quelle, genügt es, den Fetcher wieder in FETCHERS (scripts/run.mjs) aufzunehmen.",
+  "_wer_prueft": "scripts/check-stillgelegt.mjs — hält diese Abrufe strukturell gesund, OHNE die gesperrte Quelle anzufragen. Das ist der Punkt: ein abgeschalteter Fetcher kommt in keinem Lauf mehr vor und könnte sonst unbemerkt verrotten.",
+  "_regel": "Jede Datei in scripts/fetchers/ muss ENTWEDER in FETCHERS stehen ODER hier. Sonst meldet der Wächter sie als vergessen.",
+
+  "stillgelegt": [
+    {
+      "key": "lv-latloto",
+      "label": "Lettland Latloto 5/38",
+      "seit": "2026-08-27",
+      "grund": "latloto.lv steht hinter einer Cloudflare-Bot-Challenge (HTTP 403, Cf-Mitigated: challenge). Der Server läuft und weist den Abruf gezielt ab — mit Kopfzeilen nicht zu lösen, und es soll auch nicht umgangen werden.",
+      "letzte_ziehung": "2026-08-22",
+      "zeilen_erwartet": 206,
+      "sid_in_der_app": 12,
+      "sichtbar": "Vom Inhaber im Admin ausgeblendet (app_settings.hidden_systems). Bleibt dort für ihn einschaltbar.",
+      "wieder_aktivieren": "Neue Quelle in scripts/fetchers/lv-latloto.mjs eintragen, Modul in scripts/run.mjs wieder in FETCHERS aufnehmen, hier den Eintrag entfernen.",
+      "zuletzt_nachgeprueft": "2026-12-02"
+    }
+  ]
+}
