@@ -144,6 +144,27 @@ jobs:
         if: ${{ always() && inputs.probe != true && inputs.quellen != true }}
         run: node scripts/check-stillgelegt.mjs
 
+      # Ersatzquellen pruefen (02.12.2026). Anlass: die amtliche UK-Ersatzquelle
+      # war DREI MONATE tot, ohne dass es auffiel — die Quelle hatte ihre
+      # Satznamen umbenannt (L9/L10 -> L1/L2), der Leser lieferte 0 Ziehungen.
+      # Grund, warum es niemand sah: eine Ersatzquelle laeuft nur, wenn die erste
+      # ausfaellt, wird also fast nie ausgefuehrt. Der Schalter zum Pruefen gab es
+      # seit dem ersten Tag ("zum Pruefen von Hand") — von Hand hat es niemand getan.
+      #
+      # NUR MONTAGS: der Schritt fragt echte fremde Server; taeglich waere das
+      # unnoetige Last und eine zusaetzliche Fehlerquelle. Einmal pro Woche
+      # genuegt, um ein stilles Verrotten binnen Tagen statt Monaten zu bemerken.
+      # `always()` und nach dem Commit: darf den Datenabruf nie aufhalten, den
+      # Lauf aber rot faerben — genau das hat drei Monate lang gefehlt.
+      - name: Ersatzquellen pruefen (montags)
+        if: ${{ always() && inputs.probe != true && inputs.quellen != true }}
+        run: |
+          if [ "$(date -u +%u)" != "1" ]; then
+            echo "Heute ist nicht Montag ($(date -u +%A)) — uebersprungen."
+            exit 0
+          fi
+          node scripts/check-ersatzquellen.mjs
+
       # Wiederholung noetig? run.mjs schreibt die fehlenden Systeme nach run-failed.txt.
       # Ergebnis als Schritt-Ausgaben: fehlend, naechster Versuch (leer = keiner mehr).
       - name: Wiederholung pruefen

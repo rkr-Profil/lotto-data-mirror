@@ -77,13 +77,37 @@ export function parse(html) {
 }
 
 const AMTLICH = "https://www.national-lottery.co.uk/results/lotto/draw-history/csv";
-const SET_RUNDE = { L9: 1, L10: 2 };
+
+/* Satzname → Runde.
+ *
+ * ⚠ DIE QUELLE HAT DIESE NAMEN SCHON EINMAL GEÄNDERT (02.12.2026 bemerkt).
+ * Am 02.09.2026 sendete sie L9/L10 — so steht es im Kopf dieser Datei, damals
+ * gegen lottery.co.uk geprüft. Inzwischen sendet sie **L1/L2**. Dadurch war
+ * `r` unbekannt, der Block darunter verwarf beide Sätze („nicht raten", und das
+ * ist richtig so), parseAmtlich lieferte 0 Ziehungen und holeAmtlich warf.
+ * Ergebnis: Die Ersatzquelle hat seit der Umbenennung NIE getragen — jeder
+ * Archiv-Ausfall kostete eine Fehlmeldung und eine Wiederholung nach 5 Minuten.
+ *
+ * Aufgefallen ist es nur, weil der Inhaber das Telegram-Protokoll vorgelegt hat:
+ * bei Irland stand „🔄 Ersatzquelle", bei UK nicht. Keine Prüfung deckte das ab
+ * — eine Ersatzquelle läuft nur, wenn die erste ausfällt, und wird deshalb fast
+ * nie ausgeführt. Dagegen gibt es jetzt scripts/check-ersatzquellen.mjs.
+ *
+ * L1/L2 am 02.12.2026 gegen den eigenen Bestand geprüft, Ziehung 2026-11-28:
+ *   L1 = 2 9 24 29 34 55  →  unsere r:1   ✓
+ *   L2 = 2 7 11 16 23 45  →  unsere r:2   ✓
+ * Die alten Namen bleiben stehen; sie schaden nicht und könnten wiederkommen. */
+const SET_RUNDE = { L1: 1, L2: 2, L9: 1, L10: 2 };
 
 /* Der XML-Feed: je <draw-results><game><draw> ein Termin, darunter ein oder
    zwei <balls>-Blöcke mit <set>. Ein Block ohne bekanntes Set (alte Form vor
-   06/2026) wird als Einzelziehung ohne `r` übernommen. */
+   06/2026) wird als Einzelziehung ohne `r` übernommen.
+   Unbekannte Satznamen werden GESAMMELT und an der Liste mitgegeben, damit die
+   Fehlermeldung sie benennen kann statt nur „0 Ziehungen" zu sagen. Genau diese
+   Stille hat den Ausfall drei Monate lang gedeckt. */
 export function parseAmtlich(xml) {
   const draws = [];
+  const unbekannt = new Set();
   const games = xml.split(/<game\b/).slice(1);
   for (const g of games) {
     if (!/type="lotto"/.test(g.slice(0, 80))) continue;
@@ -99,10 +123,12 @@ export function parseAmtlich(xml) {
       if (!valid(nums)) continue;
       const eintrag = { d, n: nums.slice().sort((a, c) => a - c) };
       const r = set && SET_RUNDE[set];
-      if (r) eintrag.r = r; else if (bloecke.length > 1) continue;   // zwei Blöcke, unbekanntes Set: nicht raten
+      if (r) eintrag.r = r;
+      else if (bloecke.length > 1) { if (set) unbekannt.add(set); continue; }   // zwei Blöcke, unbekanntes Set: nicht raten
       draws.push(eintrag);
     }
   }
+  if (unbekannt.size) draws.unbekannteSets = [...unbekannt];
   return draws;
 }
 
@@ -110,7 +136,14 @@ async function holeAmtlich(fetchText) {
   const r = await fetchText(AMTLICH);
   if (r.status !== 200) throw new Error("amtlich: HTTP " + r.status);
   const d = parseAmtlich(r.text);
-  if (!d.length) throw new Error("amtlich: HTTP 200, aber 0 Ziehungen geparst (" + r.bytes + " Bytes)");
+  if (!d.length) {
+    /* Den Grund benennen, nicht nur die Zahl: ein umbenannter Satzname ist in
+       einer Zeile behoben, „0 Ziehungen" kostet Wochen. */
+    const hinweis = d.unbekannteSets
+      ? " — unbekannte Satznamen: " + d.unbekannteSets.join(", ") + " (SET_RUNDE in uk-lotto.mjs ergaenzen)"
+      : "";
+    throw new Error("amtlich: HTTP 200, aber 0 Ziehungen geparst (" + r.bytes + " Bytes)" + hinweis);
+  }
   d.quelle = "national-lottery.co.uk (Ersatz)";
   return d;
 }
