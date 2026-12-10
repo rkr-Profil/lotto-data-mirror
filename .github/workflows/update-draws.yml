@@ -6,7 +6,10 @@ name: update-draws
 on:
   # KEIN GitHub-Schedule mehr — der war unzuverlässig (oft Stunden verspätet, teils
   # ganz übersprungen). Ausgelöst wird jetzt ausschliesslich per workflow_dispatch:
-  #   • pünktlich täglich 03:50 UTC durch Supabase pg_cron 'lucky-space-mirror-trigger'
+  #   • pünktlich täglich 23:00 UTC durch Supabase pg_cron 'lucky-space-mirror-dispatch'
+  #     (bis 10.12.2026 war das 03:50 UTC. Verlegt auf Mitternacht Wien, damit die
+  #      Ziehung noch am selben Tag in der App steht statt erst am nächsten Morgen.
+  #      pg_cron rechnet in UTC — in Wien ist das 00:00 im Winter, 01:00 im Sommer.)
   #     → Edge-Function telegram-hook → GitHub-API dispatch
   #   • manuell jederzeit per Telegram-Befehl /update (dieselbe Function)
   # Siehe docs/TELEGRAM-TRIGGER-SETUP.md im Haupt-Repo.
