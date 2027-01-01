@@ -108,7 +108,7 @@ function deutung(d, t, s, h, k) {
                         : "Runner ohne Netz (auch die Kontrolle scheitert) – nicht die Quelle.";
   if (!t.ok) {
     if (t.code === "TIMEOUT") return k.ok
-      ? "Der Host verwirft den Verbindungsaufbau STILL – keine Antwort auf Port 443, während das Netz geht. Sperre auf Netzebene gegen die Runner-Adresse; die Quelle selbst ist in Ordnung."
+      ? "Der Host verwirft den Verbindungsaufbau STILL – keine Antwort auf Port 443, während das Netz geht. Entweder Sperre gegen die Runner-Adresse oder Störung bei der Quelle; zur Unterscheidung die Seite im eigenen Browser öffnen."
       : "Auch die Kontrolle scheitert – der Runner hat kein Netz. Nicht die Quelle.";
     if (t.code === "ECONNREFUSED") return "Port 443 wird abgewiesen – der Host nimmt keine Verbindungen an (Server unten oder Firewall mit Abweisung).";
     if (t.code === "ECONNRESET") return "Der Host legt sofort auf – aktive Abwehr auf Netzebene.";
